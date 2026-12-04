@@ -16,7 +16,7 @@ void setTimer(uint8_t index, uint32_t duration_ms)
     }
     else if (duration_ms > 0)
     {
-        timer_counter[index] = duration_ms;
+        timer_counter[index] = 1;
     }
     else
     {

@@ -289,14 +289,20 @@ void lcd_update_task(void) {
         int t_int = (int)env_temperature;
         int t_dec = (int)((env_temperature - t_int) * 10.0f);
         if (t_dec < 0) t_dec = -t_dec;
+        if (t_int < 0) t_int = 0;
+        if (t_int > 99) t_int = 99;
+        if (t_dec > 9) t_dec = 9;
 
         int h_int = (int)env_humidity;
         int h_dec = (int)((env_humidity - h_int) * 10.0f);
         if (h_dec < 0) h_dec = -h_dec;
+        if (h_int < 0) h_int = 0;
+        if (h_int > 99) h_int = 99;
+        if (h_dec > 9) h_dec = 9;
 
         snprintf(line2, sizeof(line2), "T:%02u.%1uC  H:%02u.%1u%%",
-                 (unsigned int)t_int, (unsigned int)t_dec,
-                 (unsigned int)h_int, (unsigned int)h_dec);
+                 (unsigned int)t_int & 0x7FU, (unsigned int)t_dec & 0x0FU,
+                 (unsigned int)h_int & 0x7FU, (unsigned int)h_dec & 0x0FU);
     } else {
         snprintf(line2, sizeof(line2), "R:%02ds G:%02ds Y:%02d",
                  time_red, time_green, time_amber);

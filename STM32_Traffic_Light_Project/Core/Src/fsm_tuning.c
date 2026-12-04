@@ -2,7 +2,6 @@
 #include "button.h"
 #include "fsm_automatic.h"
 #include "lcd.h"
-#include "scheduler.h"
 #include "software_timer.h"
 #include "traffic_light.h"
 #include <stdio.h>
@@ -11,7 +10,8 @@ void fsm_tuning_run(void) {
   switch (status) {
   case TUNING_GREEN:
     if (isTimerExpired(TIMER_BLINK)) {
-      traffic_toggle_both(LIGHT_GREEN);
+      traffic_toggle_lane(LANE_1, LIGHT_GREEN);
+      traffic_set_state(LANE_2, LIGHT_RED);
       setTimer(TIMER_BLINK, 500);
     }
 
@@ -33,7 +33,7 @@ void fsm_tuning_run(void) {
     if (isButtonPressed(BTN_CONFIRM_IDX)) {
       status = TUNING_AMBER;
       traffic_set_state(LANE_1, LIGHT_AMBER);
-      traffic_set_state(LANE_2, LIGHT_AMBER);
+      traffic_set_state(LANE_2, LIGHT_RED);
       setTimer(TIMER_BLINK, 500);
       resetButtonFlags();
     }
@@ -53,7 +53,8 @@ void fsm_tuning_run(void) {
 
   case TUNING_AMBER:
     if (isTimerExpired(TIMER_BLINK)) {
-      traffic_toggle_both(LIGHT_AMBER);
+      traffic_toggle_lane(LANE_1, LIGHT_AMBER);
+      traffic_set_state(LANE_2, LIGHT_RED);
       setTimer(TIMER_BLINK, 500);
     }
 
@@ -82,7 +83,7 @@ void fsm_tuning_run(void) {
       snprintf(msg2, sizeof(msg2), "R:%02d G:%02d Y:%02ds", time_red,
                time_green, time_amber);
       lcd_show_popup("  SAVED CONFIG! ", msg2);
-      SCH_Add_Task(oneshot_PopupClear, 150, 0); /* One-shot popup 1.5s */
+      schedule_popup_clear(150); /* One-shot popup 1.5s */
 
       fsm_automatic_init_cycle();
     }

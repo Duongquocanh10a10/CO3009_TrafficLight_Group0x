@@ -1,7 +1,6 @@
 #include "fsm_automatic.h"
 #include "button.h"
 #include "lcd.h"
-#include "scheduler.h"
 #include "software_timer.h"
 #include "traffic_light.h"
 
@@ -58,7 +57,7 @@ void fsm_automatic_run(void) {
   switch (status) {
   case INIT_SYSTEM:
     lcd_show_popup(" CO3009 TRAFFIC ", "  XNUCLEO-F103  ");
-    SCH_Add_Task(oneshot_PopupClear, 150, 0); /* One-shot task after 1.5s */
+    schedule_popup_clear(150); /* One-shot task after 1.5s */
     fsm_automatic_init_cycle();
     break;
 
@@ -113,6 +112,9 @@ void fsm_automatic_run(void) {
     if (isButtonPressed(BTN_MODE_IDX)) {
       enter_manual_mode_safely();
     }
+    if (isButtonPressed(BTN_USER_IDX)) {
+      lcd_page_mode = !lcd_page_mode;
+    }
     break;
 
   case AUTO_GREEN1_RED2:
@@ -165,6 +167,9 @@ void fsm_automatic_run(void) {
 
     if (isButtonPressed(BTN_MODE_IDX)) {
       enter_manual_mode_safely();
+    }
+    if (isButtonPressed(BTN_USER_IDX)) {
+      lcd_page_mode = !lcd_page_mode;
     }
     break;
 

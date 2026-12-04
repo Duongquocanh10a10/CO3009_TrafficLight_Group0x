@@ -130,5 +130,6 @@ extern uint8_t lcd_page_mode;      /* 0: Show DHT20 on row 2, 1: Alt view  */
 void global_init(void);
 void fsm_system_run(void);
 void oneshot_PopupClear(void);
+void schedule_popup_clear(uint32_t delay_ticks);
 
 #endif /* INC_GLOBAL_H_ */

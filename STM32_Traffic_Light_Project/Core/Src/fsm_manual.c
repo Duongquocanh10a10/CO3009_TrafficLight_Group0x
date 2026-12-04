@@ -14,7 +14,7 @@ static void enter_tuning_mode(void) {
   status = TUNING_GREEN;
 
   traffic_set_state(LANE_1, LIGHT_GREEN);
-  traffic_set_state(LANE_2, LIGHT_GREEN);
+  traffic_set_state(LANE_2, LIGHT_RED);
   setTimer(TIMER_BLINK, 500);
 }
 
@@ -83,7 +83,15 @@ void fsm_manual_run(void) {
     }
 
     if (isButtonPressed(BTN_USER_IDX)) {
-      fsm_automatic_init_cycle();
+      /* Safe reset: Lane 1 is Green -> go through Amber before Lane 2 Green */
+      status = AUTO_AMBER1_RED2;
+      count_lane1 = time_amber;
+      count_lane2 = time_amber;
+      traffic_set_state(LANE_1, LIGHT_AMBER);
+      traffic_set_state(LANE_2, LIGHT_RED);
+      setTimer(TIMER_FSM_PHASE, time_amber * 1000);
+      setTimer(TIMER_ONE_SEC, 1000);
+      resetButtonFlags();
     }
     break;
 
@@ -106,7 +114,10 @@ void fsm_manual_run(void) {
       enter_tuning_mode();
     }
     if (isButtonPressed(BTN_USER_IDX)) {
-      fsm_automatic_init_cycle();
+      /* Already in Lane 1 Amber -> finish Amber countdown in Automatic mode */
+      status = AUTO_AMBER1_RED2;
+      count_lane2 = count_lane1;
+      resetButtonFlags();
     }
     break;
 

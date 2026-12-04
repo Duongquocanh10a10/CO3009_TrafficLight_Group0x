@@ -65,15 +65,6 @@
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-__attribute__((weak)) void lcd_init(void) {}
-__attribute__((weak)) void lcd_update_task(void) {}
-__attribute__((weak)) void dht20_init(void) {}
-__attribute__((weak)) void dht20_read(void) {}
-__attribute__((weak)) void fsm_boot_complete_oneshot(void) {}
-__attribute__((weak)) void fsm_automatic_run(void) {}
-__attribute__((weak)) void fsm_manual_run(void) {}
-__attribute__((weak)) void fsm_tuning_run(void) {}
-
 static void Task_Heartbeat_LED(void);
 static void Task_System_Boot_Oneshot(void);
 static void Task_FSM_Run(void);
@@ -91,14 +82,11 @@ static void Task_Heartbeat_LED(void)
 static void Task_System_Boot_Oneshot(void)
 {
   HAL_GPIO_WritePin(LED_PC9_GPIO_Port, LED_PC9_Pin, GPIO_PIN_SET);
-  fsm_boot_complete_oneshot();
 }
 
 static void Task_FSM_Run(void)
 {
-  fsm_automatic_run();
-  fsm_manual_run();
-  fsm_tuning_run();
+  fsm_system_run();
 }
 
 static void Task_Read_DHT20(void)
@@ -146,6 +134,8 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   SCH_Init();
+  global_init();
+  traffic_init();
   button_init();
 
   lcd_init();

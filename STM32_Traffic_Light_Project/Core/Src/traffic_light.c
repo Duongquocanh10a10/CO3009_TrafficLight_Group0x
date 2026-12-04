@@ -9,6 +9,7 @@
  * (A=0, B=1) -> GREEN
  * ========================================================================= */
 static uint8_t blink_toggle = 0;
+static uint8_t lane_blink_toggle[2] = {0, 0};
 
 static void write_lane_pins(uint8_t lane, GPIO_PinState bitA, GPIO_PinState bitB) {
     if (lane == LANE_1) {
@@ -40,6 +41,16 @@ void traffic_set_state(uint8_t lane, TrafficColor_t color) {
         default:
             write_lane_pins(lane, GPIO_PIN_RESET, GPIO_PIN_RESET);
             break;
+    }
+}
+
+void traffic_toggle_lane(uint8_t lane, TrafficColor_t color) {
+    uint8_t idx = (lane == LANE_2) ? 1U : 0U;
+    lane_blink_toggle[idx] = !lane_blink_toggle[idx];
+    if (lane_blink_toggle[idx]) {
+        traffic_set_state(lane, color);
+    } else {
+        traffic_set_state(lane, LIGHT_OFF);
     }
 }
 
